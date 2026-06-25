@@ -207,8 +207,8 @@ Developer preview for OpenPhone.
 - Full autonomous agent loop is still in progress.
 - Production signing is not yet used for the preview artifact, but private
   signing workspace preparation is documented.
-- On-device OTA updater is not implemented; the first server-side OTA feed
-  contract and generator exist.
+- On-device OTA client downloads and verifies OTA ZIPs but installation is
+  manual; use recovery sideload or the host flashing flow.
 - Hardware validation is incomplete.
 - A clean wipe may require completing onboarding and re-authorizing USB
   debugging before ADB shell/logcat/install channels work.
