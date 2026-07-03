@@ -261,6 +261,39 @@ expect_status 403 \
   -H 'Content-Type: application/json' \
   --data '{"subject":"unknown-device","ttl_seconds":60}'
 
+# A boolean ttl_seconds must be rejected, not silently treated as an integer
+# (Python's bool is a subclass of int, so a naive isinstance check accepts it
+# and mints a 1-second token).
+bool_ttl_request="$(
+  python3 - <<'PY' "$attestation_secret"
+import hashlib
+import hmac
+import json
+import sys
+import time
+
+secret = sys.argv[1].encode("utf-8")
+subject = "smoke-device"
+timestamp = int(time.time())
+nonce = "smoke-nonce-bool-ttl"
+body = f"{subject}.{timestamp}.{nonce}".encode("utf-8")
+signature = hmac.new(secret, body, hashlib.sha256).hexdigest()
+print(json.dumps({
+    "subject": subject,
+    "ttl_seconds": True,
+    "attestation_timestamp": timestamp,
+    "attestation_nonce": nonce,
+    "attestation_signature": signature,
+}))
+PY
+)"
+
+expect_status 400 \
+  -X POST "http://127.0.0.1:$port/v1/session_tokens" \
+  -H "Authorization: Bearer $admin_token" \
+  -H 'Content-Type: application/json' \
+  --data "$bool_ttl_request"
+
 expect_status 401 \
   -X POST "http://127.0.0.1:$port/v1/responses" \
   -H 'Content-Type: application/json' \
@@ -355,6 +388,7 @@ required = {
     "admin_unauthorized",
     "attestation_required",
     "attestation_invalid",
+    "invalid_ttl",
     "token_minted",
     "subject_not_allowed",
     "invalid_json",
