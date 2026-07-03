@@ -258,7 +258,7 @@ class BrokerHandler(http.server.BaseHTTPRequestHandler):
             self._audit_request(attestation_result, admin_subject, status, body_size, started_at)
             self._write_json(status, {"error": attestation_result})
             return
-        if not isinstance(ttl_seconds, int) or ttl_seconds <= 0:
+        if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, int) or ttl_seconds <= 0:
             self._audit_request("invalid_ttl", admin_subject, 400, body_size, started_at)
             self._write_json(400, {"error": "invalid_ttl"})
             return
